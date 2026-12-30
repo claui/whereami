@@ -77,3 +77,45 @@ EOF
   assert_success
   assert_output --partial 'no configuration'
 }
+
+# Regression tests for the tty detection: bats' `run` captures stdout
+# through a pipe, so a pty via script(1) is needed to exercise auto
+# mode. A command substitution around the tty check would silently
+# disable coloring here.
+
+setup_tty_profiles() {
+  use_sandbox_profiles <<'EOF'
+{
+  "home-network": {
+    "pretty": "Home",
+    "when": [ { "ula": "fd00:1234:5678::/48" } ]
+  }
+}
+EOF
+  touch "${WHEREAMI_RUN_DIR}/home-network"
+  unset NO_COLOR WHEREAMI_COLOR
+}
+
+@test "auto mode highlights detected on a tty" {
+  setup_tty_profiles
+  export TERM=xterm
+  run script -qec "${PROJECT_ROOT}/bin/whereami" /dev/null
+  assert_success
+  assert_output --partial $'\033[32mdetected\033[0m'
+}
+
+@test "NO_COLOR suppresses highlighting on a tty" {
+  setup_tty_profiles
+  export TERM=xterm NO_COLOR=1
+  run script -qec "${PROJECT_ROOT}/bin/whereami" /dev/null
+  assert_success
+  refute_output --partial $'\033['
+}
+
+@test "TERM=dumb suppresses highlighting on a tty" {
+  setup_tty_profiles
+  export TERM=dumb
+  run script -qec "${PROJECT_ROOT}/bin/whereami" /dev/null
+  assert_success
+  refute_output --partial $'\033['
+}

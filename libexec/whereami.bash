@@ -22,29 +22,34 @@ function __whereami_print_section {
 # Color is enabled on a tty unless NO_COLOR is set (any non-empty
 # value, per <https://no-color.org>) or TERM is dumb. WHEREAMI_COLOR
 # (always|never|auto) overrides the automatic detection.
+#
+# Populates `color` in the caller's scope instead of printing its
+# result: a command substitution would replace stdout with a pipe
+# and break the [[ -t 1 ]] check.
 function __whereami_color_enabled {
   case "${WHEREAMI_COLOR:-auto}" in
     always)
-      echo yes
+      color=yes
       ;;
     never)
-      echo no
+      color=no
       ;;
     *)
       if [[ -t 1 && -z ${NO_COLOR:-} && ${TERM:-} != dumb ]]; then
-        echo yes
+        color=yes
       else
-        echo no
+        color=no
       fi
       ;;
   esac
+  export color
 }
 
 function __whereami {
   parse_options "$@" || return 1
   load_profiles || return 1
   local name pretty width=0 color
-  color=$(__whereami_color_enabled)
+  __whereami_color_enabled
   local active=() inactive=()
   for name in "${PROFILE_NAMES[@]}"; do
     pretty=${PROFILE_PRETTY[${name}]}
