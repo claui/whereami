@@ -62,3 +62,19 @@ unless the `nocheck` build profile (`-Pnocheck`) or
 `DEB_BUILD_OPTIONS=nocheck` is given.
 When building with `makepkg`, it runs in the `check` phase unless
 `--nocheck` is given.
+
+### Rebuild `whereami-local` for Arch Linux packaging tests
+
+From a clean Git working tree, run:
+
+```bash
+(
+  set -ex
+  git add -p -- contrib/archlinux/whereami-local/PKGBUILD
+  rm -fv contrib/archlinux/whereami-local/*.tar.zst
+  env -C contrib/archlinux/whereami-local makepkg -cfs
+  git checkout -- contrib/archlinux/whereami-local/PKGBUILD
+  namcap contrib/archlinux/whereami-local/PKGBUILD
+  sudo pacman -U contrib/archlinux/whereami-local/*.tar.zst
+)
+```
