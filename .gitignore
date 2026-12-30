@@ -1,0 +1,10 @@
+/build/
+/debian/.debhelper/generated/
+/debian/debhelper-build-stamp
+/debian/files
+/debian/tmp/
+/debian/whereami/
+/debian/whereami.*.debhelper
+/debian/whereami.substvars
+/.pc/
+*.log

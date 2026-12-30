@@ -1,0 +1,14 @@
+[Unit]
+Description=Network presence monitor for Where am I
+Documentation=man:whereami(1)
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/monitor-netlink-events
+Restart=on-failure
+RestartSec=5s
+PrivateTmp=yes
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

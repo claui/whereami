@@ -1,0 +1,9 @@
+{
+  "upstream": {
+    "type": "cookiecutter-template",
+    "source": "https://github.com/claui/cookiecutter-shell-package.git",
+    "commit": "698532e08767b7e7cb5753651049341a41341ae7",
+    "replay": "cookiecutter_replay/cookiecutter-shell-package.json",
+    "patches": []
+  }
+}

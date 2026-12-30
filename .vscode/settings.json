@@ -1,0 +1,9 @@
+{
+  "files.associations": {
+    "**/share/examples/*.conf": "systemd-unit-file"
+  },
+  "files.exclude": {
+    "**/.git": true
+  },
+  "shellcheck.useWorkspaceRootAsCwd": true
+}

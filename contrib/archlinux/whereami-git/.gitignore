@@ -1,0 +1,6 @@
+/src/
+/pkg/
+/whereami/
+*.log
+*.pkg.*
+*.tar.*

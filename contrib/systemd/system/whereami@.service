@@ -1,0 +1,8 @@
+[Unit]
+Description=Profile "%i" for Where am I
+Documentation=man:whereami(1)
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/true

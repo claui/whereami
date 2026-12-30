@@ -1,0 +1,5 @@
+[whereami]
+source = "github"
+github = "claui/whereami"
+prefix = "v"
+use_latest_release = true

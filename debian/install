@@ -1,0 +1,13 @@
+#!/usr/bin/dh-exec
+
+# Library files and internal binstubs
+bin/* usr/share/whereami/bin/
+libexec/* usr/share/whereami/libexec/
+share/* usr/share/whereami/share/
+
+# systemd units and templates
+contrib/systemd/system/* usr/lib/systemd/system/
+
+# External binstubs
+debian/local/binstub => usr/bin/whereami
+debian/local/binstub => usr/bin/monitor-netlink-events
