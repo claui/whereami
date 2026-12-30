@@ -19,6 +19,14 @@ objects, for example:
         "ula": "fd00:1234:5678::/48"
       }
     ]
+  },
+  "mobile-data": {
+    "pretty": "Mobile data",
+    "when": [
+      {
+        "iface": "wwan*"
+      }
+    ]
   }
 }
 ```
@@ -48,6 +56,18 @@ when
   compressed and expanded forms are equivalent. Use a prefix you
   rolled yourself so it is unique to your network.
 
+`iface`
+: An interface name glob, e.g. `wwan*`; `*` and `?` are wildcards.
+  Matches when any interface whose name matches the glob is
+  administratively up and has a global-scope IPv4 or IPv6 address.
+  Use this for connections whose addresses are provider-assigned and
+  change between sessions, such as mobile data: the interface name
+  identifies the bearer, and the presence of an address shows the
+  connection is established. Matching is address-based rather than
+  link-state-based because point-to-point interfaces (such as `wwan0`)
+  report `state UNKNOWN` even when fully connected, and an interface
+  can exist while its modem is powered but not connected.
+
 The `ula` criterion is a location signal, not authentication: a hostile
 network could advertise the same prefix. For a home setup this is
 negligible, but do not treat profile detection as a security boundary.
@@ -56,10 +76,12 @@ negligible, but do not treat profile detection as a security boundary.
 
 The configuration is validated when it is loaded. Invalid JSON,
 unknown fields in criteria, empty `when` arrays, malformed profile
-names, and ULA values outside `fc00::/7` or without a prefix length are
-rejected with an error message. The daemon additionally rejects ULA
-prefixes that iproute2 cannot parse, so typos surface at startup
-instead of silently keeping a profile inactive.
+names, ULA values outside `fc00::/7` or without a prefix length, and
+`iface` values that are empty or contain characters other than letters,
+digits, `.`, `-`, `_`, `*`, and `?` are rejected with an error message.
+The daemon additionally rejects ULA prefixes that iproute2 cannot
+parse, so typos surface at startup instead of silently keeping a
+profile inactive.
 
 An empty object (`{}`) is valid and defines no profiles.
 

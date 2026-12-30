@@ -69,10 +69,15 @@ make_shim() { # <name>
 # it stays silent instead, with ip-monitor-slow it emits one line every
 # 0.5s. Address queries (`ip -6 -o addr show to PREFIX scope global`)
 # match the addresses in SHIM_STATE_DIR/ip-addresses by leading
-# hextets (test data uses uncompressed prefixes).
+# hextets (test data uses uncompressed prefixes). JSON address listings
+# (`ip -o --json addr show scope global up`) are synthesized from
+# `dev family addr/prefixlen` lines in SHIM_STATE_DIR/ip-addr-show,
+# including the empty addr_info and {} entries real ip emits for
+# address-less interfaces.
 make_ip_shim() {
   : > "${SHIM_STATE_DIR}/ip-addresses"
   : > "${SHIM_STATE_DIR}/ip-events"
+  : > "${SHIM_STATE_DIR}/ip-addr-show"
   make_shim ip <<'EOF'
 #!/bin/bash
 set -eu
@@ -88,6 +93,15 @@ case "${1:-}" in
     else
       cat "${SHIM_STATE_DIR}/ip-events"
     fi
+    ;;
+  -o)
+    json='[{"addr_info":[]}'
+    while read -r dev family addr; do
+      [[ -n "${dev}" ]] || continue
+      json+=",{\"addr_info\":[{\"dev\":\"${dev}\",\"family\":\"${family}\","
+      json+="\"local\":\"${addr%/*}\",\"prefixlen\":${addr#*/},\"scope\":\"global\"},{}]}"
+    done < "${SHIM_STATE_DIR}/ip-addr-show"
+    printf '%s,{}]\n' "${json}"
     ;;
   -6)
     prefix=''

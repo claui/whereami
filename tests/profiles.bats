@@ -191,3 +191,64 @@ EOF
   assert_failure
   assert_output --partial 'must include a prefix length'
 }
+
+@test "iface criterion loads" {
+  use_sandbox_profiles <<'EOF'
+{
+  "mobile-data": {
+    "pretty": "Mobile data",
+    "when": [ { "iface": "wwan*" } ]
+  }
+}
+EOF
+  load_framework
+  load_profiles
+  [ "${PROFILE_NAMES[*]}" = 'mobile-data' ]
+  [ "${PROFILE_CRITERION_TYPES[0]}" = 'iface' ]
+  [ "${PROFILE_CRITERION_VALUES[0]}" = 'wwan*' ]
+}
+
+@test "non-string iface is rejected" {
+  use_sandbox_profiles <<'EOF'
+{
+  "mobile-data": {
+    "pretty": "Mobile data",
+    "when": [ { "iface": 42 } ]
+  }
+}
+EOF
+  load_framework
+  run load_profiles
+  assert_failure
+  assert_output --partial 'iface must be a string'
+}
+
+@test "empty iface is rejected" {
+  use_sandbox_profiles <<'EOF'
+{
+  "mobile-data": {
+    "pretty": "Mobile data",
+    "when": [ { "iface": "" } ]
+  }
+}
+EOF
+  load_framework
+  run load_profiles
+  assert_failure
+  assert_output --partial 'iface must be an interface name glob'
+}
+
+@test "iface with invalid characters is rejected" {
+  use_sandbox_profiles <<'EOF'
+{
+  "mobile-data": {
+    "pretty": "Mobile data",
+    "when": [ { "iface": "wwan0; rm -rf /" } ]
+  }
+}
+EOF
+  load_framework
+  run load_profiles
+  assert_failure
+  assert_output --partial 'iface must be an interface name glob'
+}

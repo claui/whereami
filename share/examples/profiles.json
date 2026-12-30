@@ -6,5 +6,13 @@
         "ula": "fd00:1234:5678::/48"
       }
     ]
+  },
+  "mobile-data": {
+    "pretty": "Mobile data",
+    "when": [
+      {
+        "iface": "wwan*"
+      }
+    ]
   }
 }

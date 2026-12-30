@@ -179,3 +179,81 @@ EOF
   run __monitor_netlink_events
   assert_failure
 }
+
+setup_mobile_profile() {
+  use_sandbox_profiles <<'EOF'
+{
+  "mobile-data": {
+    "pretty": "Mobile data",
+    "when": [ { "iface": "wwan*" } ]
+  }
+}
+EOF
+  make_ip_shim
+  make_systemd_run_shim
+}
+
+@test "iface criterion activates a profile when a matching interface has an address" {
+  setup_mobile_profile
+  printf '%s\n' 'wwan0 inet 10.80.139.129/30' \
+    > "${SHIM_STATE_DIR}/ip-addr-show"
+  load_monitor_framework
+  load_profiles
+  monitor_reconcile
+  [ -e "${WHEREAMI_RUN_DIR}/mobile-data" ]
+  run grep -F 'Wants=whereami@mobile-data.service' \
+    "${SHIM_STATE_DIR}/systemd-run.log"
+  assert_success
+}
+
+@test "iface criterion ignores interfaces that do not match the glob" {
+  setup_mobile_profile
+  printf '%s\n' 'wlan0 inet 192.168.0.86/24' \
+    > "${SHIM_STATE_DIR}/ip-addr-show"
+  load_monitor_framework
+  load_profiles
+  monitor_reconcile
+  [ ! -e "${WHEREAMI_RUN_DIR}/mobile-data" ]
+}
+
+@test "iface criterion deactivates a profile when the address goes away" {
+  setup_mobile_profile
+  printf '%s\n' 'wwan0 inet6 2a01:599:443:8588::1/64' \
+    > "${SHIM_STATE_DIR}/ip-addr-show"
+  load_monitor_framework
+  load_profiles
+  monitor_reconcile
+  [ -e "${WHEREAMI_RUN_DIR}/mobile-data" ]
+  : > "${SHIM_STATE_DIR}/ip-addr-show"
+  monitor_reconcile
+  [ ! -e "${WHEREAMI_RUN_DIR}/mobile-data" ]
+  run grep -F 'Conflicts=whereami@mobile-data.service' \
+    "${SHIM_STATE_DIR}/systemd-run.log"
+  assert_success
+}
+
+@test "ula and iface criteria must both match" {
+  use_sandbox_profiles <<'EOF'
+{
+  "home-wifi": {
+    "pretty": "Home wi-fi",
+    "when": [
+      { "ula": "fd00:1234:5678::/48" },
+      { "iface": "wlan*" }
+    ]
+  }
+}
+EOF
+  make_ip_shim
+  make_systemd_run_shim
+  printf '%s\n' 'fd00:1234:5678:1:2:3:4:5/64' \
+    > "${SHIM_STATE_DIR}/ip-addresses"
+  load_monitor_framework
+  load_profiles
+  monitor_reconcile
+  [ ! -e "${WHEREAMI_RUN_DIR}/home-wifi" ]
+  printf '%s\n' 'wlan0 inet6 fd00:1234:5678:1:2:3:4:5/64' \
+    > "${SHIM_STATE_DIR}/ip-addr-show"
+  monitor_reconcile
+  [ -e "${WHEREAMI_RUN_DIR}/home-wifi" ]
+}

@@ -7,8 +7,9 @@
 # A profile is an object with a non-empty `pretty` display name and a
 # non-empty `when` array of criteria; all criteria must match for the
 # profile to be active. Each criterion is an object with exactly one
-# key. The only criterion type supported so far is `ula`, whose value
-# is a ULA prefix (fc00::/7) with prefix length.
+# key. Criterion types: `ula`, whose value is a ULA prefix (fc00::/7)
+# with prefix length, and `iface`, whose value is an interface name
+# glob (e.g. wwan*) matching interfaces with a global-scope address.
 
 if type != "object" then
   error("top level must be a JSON object")
@@ -47,6 +48,13 @@ else . end
     elif (.value | contains("/") | not) then
       error("profile " + $name
         + ": ula must include a prefix length (e.g. /48)")
+    else . end
+  elif .key == "iface" then
+    if (.value | type) != "string" then
+      error("profile " + $name + ": iface must be a string")
+    elif (.value | test("^[A-Za-z0-9_*?.-]+$") | not) then
+      error("profile " + $name
+        + ": iface must be an interface name glob (e.g. wwan*)")
     else . end
   else
     error("profile " + $name + ": unknown criterion: " + .key)

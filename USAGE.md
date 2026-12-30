@@ -13,7 +13,8 @@ Where am I detects which network you are on and lets you bind systemd
 units to that knowledge. The `monitor-netlink-events` daemon watches
 kernel netlink address events and evaluates user-defined profiles,
 e.g. “home network”, detected by the presence of your unique local
-IPv6 (ULA) prefix on any interface. For each detected profile it
+IPv6 (ULA) prefix on any interface, or “mobile data”, detected by a
+global address on a `wwan*` interface. For each detected profile it
 maintains a marker file `/run/whereami/PROFILE` and an active anchor
 unit `whereami@PROFILE.service`. The `whereami` CLI lists the profiles
 and their detection status.

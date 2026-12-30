@@ -78,6 +78,29 @@ EOF
   assert_output --partial 'no configuration'
 }
 
+@test "monitor stub detects an iface profile end to end" {
+  use_sandbox_profiles <<'EOF'
+{
+  "mobile-data": {
+    "pretty": "Mobile data",
+    "when": [ { "iface": "wwan*" } ]
+  }
+}
+EOF
+  make_ip_shim
+  make_systemd_run_shim
+  printf '%s\n' 'wwan0 inet 10.80.139.129/30' \
+    > "${SHIM_STATE_DIR}/ip-addr-show"
+  printf '%s\n' 'event one' > "${SHIM_STATE_DIR}/ip-events"
+  run timeout 5 "${PROJECT_ROOT}/bin/monitor-netlink-events"
+  assert_failure 1
+  assert_output --partial 'profile mobile-data detected'
+  [ -e "${WHEREAMI_RUN_DIR}/mobile-data" ]
+  run grep -F 'Wants=whereami@mobile-data.service' \
+    "${SHIM_STATE_DIR}/systemd-run.log"
+  assert_success
+}
+
 # Regression tests for the tty detection: bats' `run` captures stdout
 # through a pipe, so a pty via script(1) is needed to exercise auto
 # mode. A command substitution around the tty check would silently
