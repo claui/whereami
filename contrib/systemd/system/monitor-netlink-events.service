@@ -8,6 +8,13 @@ ExecStart=/usr/bin/monitor-netlink-events
 Restart=on-failure
 RestartSec=5s
 UMask=0022
+# ProtectSystem=strict makes /run read-only in the service's mount
+# namespace; RuntimeDirectory= creates /run/whereami and implicitly
+# grants write access to it. Preserve=yes keeps the markers across
+# daemon stops/restarts so bound mounts do not flap.
+RuntimeDirectory=whereami
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
 NoNewPrivileges=yes
 CapabilityBoundingSet=
 AmbientCapabilities=
