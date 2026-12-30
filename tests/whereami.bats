@@ -94,3 +94,44 @@ EOF
   assert_success
   assert_output --partial 'Active profiles'
 }
+
+@test "WHEREAMI_COLOR=always highlights only the word detected" {
+  setup_profiles
+  touch "${WHEREAMI_RUN_DIR}/home-network"
+  load_framework
+  export WHEREAMI_COLOR=always
+  run __whereami
+  assert_success
+  assert_output --partial $'Home   \033[32mdetected\033[0m'
+  assert_output --partial 'Beach  not detected'
+  refute_output --partial $'\033[32mnot detected'
+}
+
+@test "WHEREAMI_COLOR=always overrides NO_COLOR" {
+  setup_profiles
+  touch "${WHEREAMI_RUN_DIR}/home-network"
+  load_framework
+  export WHEREAMI_COLOR=always NO_COLOR=1
+  run __whereami
+  assert_success
+  assert_output --partial $'\033[32mdetected\033[0m'
+}
+
+@test "WHEREAMI_COLOR=never suppresses highlighting" {
+  setup_profiles
+  touch "${WHEREAMI_RUN_DIR}/home-network"
+  load_framework
+  export WHEREAMI_COLOR=never
+  run __whereami
+  assert_success
+  refute_output --partial $'\033['
+}
+
+@test "auto mode without a tty produces plain output" {
+  setup_profiles
+  touch "${WHEREAMI_RUN_DIR}/home-network"
+  load_framework
+  run __whereami
+  assert_success
+  refute_output --partial $'\033['
+}

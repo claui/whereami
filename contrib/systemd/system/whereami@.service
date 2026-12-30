@@ -1,6 +1,8 @@
 [Unit]
-Description=Profile "%i" for Where am I
-Documentation=man:whereami(1)
+Description=Where am I profile "%i"
+Documentation=man:whereami(1) man:whereami-profiles(5)
+RefuseManualStart=yes
+RefuseManualStop=yes
 
 [Service]
 Type=oneshot

@@ -58,7 +58,7 @@ Train  not detected'
 }
 EOF
   make_ip_shim
-  make_systemctl_shim
+  make_systemd_run_shim
   printf '%s\n' 'fd00:1234:5678:1:2:3:4:5/64' \
     > "${SHIM_STATE_DIR}/ip-addresses"
   printf '%s\n' 'event one' > "${SHIM_STATE_DIR}/ip-events"
@@ -66,8 +66,8 @@ EOF
   assert_failure 1
   assert_output --partial 'profile home-network detected'
   [ -e "${WHEREAMI_RUN_DIR}/home-network" ]
-  run grep -F 'start whereami@home-network.service' \
-    "${SHIM_STATE_DIR}/systemctl.log"
+  run grep -F 'Wants=whereami@home-network.service' \
+    "${SHIM_STATE_DIR}/systemd-run.log"
   assert_success
 }
 

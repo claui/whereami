@@ -108,10 +108,10 @@ esac
 EOF
 }
 
-# Shim for systemctl: records every invocation, one line per call.
-make_systemctl_shim() {
-  make_shim systemctl <<'EOF'
+# Shim for systemd-run: records every invocation, one line per call.
+make_systemd_run_shim() {
+  make_shim systemd-run <<'EOF'
 #!/bin/bash
-printf '%s\n' "$*" >> "${SHIM_STATE_DIR}/systemctl.log"
+printf '%s\n' "$*" >> "${SHIM_STATE_DIR}/systemd-run.log"
 EOF
 }

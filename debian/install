@@ -5,8 +5,11 @@ bin/* usr/share/whereami/bin/
 libexec/* usr/share/whereami/libexec/
 share/* usr/share/whereami/share/
 
-# systemd units and templates
-contrib/systemd/system/* usr/lib/systemd/system/
+# systemd units and templates. Installed into lib/systemd/system (not
+# usr/lib) because debhelper <= 13.11 (Debian Bookworm) only scans that
+# location in dh_installsystemd; on merged-usr systems the files end up
+# under /usr/lib anyway.
+contrib/systemd/system/* lib/systemd/system/
 
 # External binstubs
 debian/local/binstub => usr/bin/whereami

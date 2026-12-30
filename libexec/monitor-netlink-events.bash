@@ -2,6 +2,29 @@ source libexec/constants.bash
 source libexec/options.bash
 source libexec/profiles.bash
 
+# Anchor units refuse manual start/stop (RefuseManualStart= and
+# RefuseManualStop= in whereami@.service), so the daemon requests them
+# by dependency instead: an ephemeral unit that pulls the anchor in
+# (Wants=) or conflicts it away (Conflicts=), then vanishes.
+function monitor_start_anchor {
+  local unit=$1
+  systemd-run --quiet --collect \
+    --property="Description=Where am I: start ${unit}" \
+    --property="Wants=${unit}" \
+    -- /usr/bin/true \
+    || echo >&2 "whereami: warning: failed to start ${unit}"
+}
+
+function monitor_stop_anchor {
+  local unit=$1
+  systemd-run --quiet --collect \
+    --property="Description=Where am I: stop ${unit}" \
+    --property="Conflicts=${unit}" \
+    --property="After=${unit}" \
+    -- /usr/bin/true \
+    || echo >&2 "whereami: warning: failed to stop ${unit}"
+}
+
 # Applies a profile state: maintains the marker file and the
 # whereami@<profile>.service anchor unit that other units can bind to.
 function monitor_apply_state {
@@ -12,15 +35,13 @@ function monitor_apply_state {
     # Create the marker before starting the anchor so that conditions
     # on bound units already pass when the anchor becomes active.
     : > "${marker}"
-    systemctl --no-block start "${unit}" \
-      || echo >&2 "whereami: warning: failed to start ${unit}"
+    monitor_start_anchor "${unit}"
     echo "whereami: profile ${name} detected"
   else
     # Remove the marker before stopping the anchor so that in-flight
     # automount-triggered mount attempts fail their condition fast.
     rm -f -- "${marker}"
-    systemctl --no-block stop "${unit}" \
-      || echo >&2 "whereami: warning: failed to stop ${unit}"
+    monitor_stop_anchor "${unit}"
     echo "whereami: profile ${name} no longer detected"
   fi
 }
@@ -52,8 +73,7 @@ function monitor_startup_sync {
     name=${marker##*/}
     if [[ -z ${PROFILE_PRETTY[${name}]+x} ]]; then
       rm -f -- "${marker}"
-      systemctl --no-block stop "whereami@${name}.service" \
-        || echo >&2 "whereami: warning: failed to stop whereami@${name}.service"
+      monitor_stop_anchor "whereami@${name}.service"
       echo "whereami: removed stale profile ${name}"
     fi
   done

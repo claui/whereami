@@ -3,7 +3,7 @@
 pkgname=whereami-git
 pkgver=VERSION
 pkgrel=1
-pkgdesc='Daemon that lets you bind your systemd units to network events, e.g. when you acquire or lose your ULA prefix'
+pkgdesc='Bind systemd units to network presence, e.g. your home ULA prefix'
 arch=('any')
 url='https://github.com/claui/whereami'
 license=('Apache-2.0')
@@ -78,7 +78,9 @@ package() {
   install -D -m 644 -t "${pkgdir}/usr/share/doc/${pkgname}" \
     'README.md'
 
-  echo >&2 'Packaging the man page'
+  echo >&2 'Packaging the man pages'
   install -D -m 644 -t "${pkgdir}/usr/share/man/man1" \
     build/man/*.1
+  install -D -m 644 -t "${pkgdir}/usr/share/man/man5" \
+    build/man/*.5
 }

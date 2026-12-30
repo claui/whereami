@@ -15,7 +15,7 @@ setup_home_profile() {
 }
 EOF
   make_ip_shim
-  make_systemctl_shim
+  make_systemd_run_shim
 }
 
 @test "reconcile activates a detected profile" {
@@ -26,8 +26,8 @@ EOF
   load_profiles
   monitor_reconcile
   [ -e "${WHEREAMI_RUN_DIR}/home-network" ]
-  run grep -F 'start whereami@home-network.service' \
-    "${SHIM_STATE_DIR}/systemctl.log"
+  run grep -F 'Wants=whereami@home-network.service' \
+    "${SHIM_STATE_DIR}/systemd-run.log"
   assert_success
 }
 
@@ -38,8 +38,8 @@ EOF
   load_profiles
   monitor_reconcile
   [ ! -e "${WHEREAMI_RUN_DIR}/home-network" ]
-  run grep -F 'stop whereami@home-network.service' \
-    "${SHIM_STATE_DIR}/systemctl.log"
+  run grep -F 'Conflicts=whereami@home-network.service' \
+    "${SHIM_STATE_DIR}/systemd-run.log"
   assert_success
 }
 
@@ -51,8 +51,8 @@ EOF
   load_profiles
   monitor_reconcile
   monitor_reconcile
-  run grep -cF 'start whereami@home-network.service' \
-    "${SHIM_STATE_DIR}/systemctl.log"
+  run grep -cF 'Wants=whereami@home-network.service' \
+    "${SHIM_STATE_DIR}/systemd-run.log"
   assert_success
   assert_output '1'
 }
@@ -70,7 +70,7 @@ EOF
 }
 EOF
   make_ip_shim
-  make_systemctl_shim
+  make_systemd_run_shim
   printf '%s\n' 'fd00:1234:5678:1:2:3:4:5/64' \
     > "${SHIM_STATE_DIR}/ip-addresses"
   load_monitor_framework
@@ -91,8 +91,8 @@ EOF
   load_monitor_framework
   load_profiles
   monitor_startup_sync
-  run grep -F 'start whereami@home-network.service' \
-    "${SHIM_STATE_DIR}/systemctl.log"
+  run grep -F 'Wants=whereami@home-network.service' \
+    "${SHIM_STATE_DIR}/systemd-run.log"
   assert_success
 }
 
@@ -103,8 +103,8 @@ EOF
   load_profiles
   monitor_startup_sync
   [ ! -e "${WHEREAMI_RUN_DIR}/old-profile" ]
-  run grep -F 'stop whereami@old-profile.service' \
-    "${SHIM_STATE_DIR}/systemctl.log"
+  run grep -F 'Conflicts=whereami@old-profile.service' \
+    "${SHIM_STATE_DIR}/systemd-run.log"
   assert_success
 }
 
@@ -117,8 +117,8 @@ EOF
   run __monitor_netlink_events
   assert_failure 1
   [ -e "${WHEREAMI_RUN_DIR}/home-network" ]
-  run grep -cF 'start whereami@home-network.service' \
-    "${SHIM_STATE_DIR}/systemctl.log"
+  run grep -cF 'Wants=whereami@home-network.service' \
+    "${SHIM_STATE_DIR}/systemd-run.log"
   assert_success
   assert_output '1'
 }
@@ -139,8 +139,8 @@ EOF
   run timeout 5 "${PROJECT_ROOT}/bin/monitor-netlink-events"
   assert_failure 1
   [ -e "${WHEREAMI_RUN_DIR}/home-network" ]
-  run grep -F 'start whereami@home-network.service' \
-    "${SHIM_STATE_DIR}/systemctl.log"
+  run grep -F 'Wants=whereami@home-network.service' \
+    "${SHIM_STATE_DIR}/systemd-run.log"
   assert_success
 }
 
@@ -157,8 +157,8 @@ EOF
   run timeout 1.5 "${PROJECT_ROOT}/bin/monitor-netlink-events"
   assert_failure 124
   [ -e "${WHEREAMI_RUN_DIR}/home-network" ]
-  run grep -F 'start whereami@home-network.service' \
-    "${SHIM_STATE_DIR}/systemctl.log"
+  run grep -F 'Wants=whereami@home-network.service' \
+    "${SHIM_STATE_DIR}/systemd-run.log"
   assert_success
 }
 

@@ -1,1 +1,3 @@
 build/man/whereami.1
+build/man/monitor-netlink-events.1
+build/man/whereami-profiles.5

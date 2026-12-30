@@ -1,3 +1,9 @@
+# Absolute path of the libexec directory, resolved at source time so
+# the profile parser finds its .jq file regardless of the working
+# directory it is invoked from.
+__LIBEXEC="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+export __LIBEXEC
+
 # Configuration file describing the profiles (override: WHEREAMI_CONFIG).
 : "${WHEREAMI_CONFIG:=/etc/whereami/profiles.json}"
 

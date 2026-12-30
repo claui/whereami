@@ -6,3 +6,6 @@ Welcome to Where am I's documentation!
    :caption: Contents:
 
    usage
+   whereami
+   monitor-netlink-events
+   whereami-profiles

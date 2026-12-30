@@ -20,7 +20,7 @@ Architecture: all
 Depends: iproute2,
          jq,
          ${misc:Depends}
-Description: Daemon that lets you bind your systemd units to network events, e.g. when you acquire or lose your ULA prefix
+Description: Bind systemd units to network presence, e.g. your home ULA prefix
  Where am I watches kernel netlink address events and evaluates user-defined
  profiles (e.g. "home network", detected by a unique local IPv6 prefix).
  For each active profile it maintains a marker file below /run/whereami and
